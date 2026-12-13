@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "holdout_evaluated": true,
+  "production_authorized": false,
+  "mlflow_run_id": "d01c95cfcba34520ab4913ed78cd3154",
+  "source": {
+    "commit": "f158c15de36500d91e40dc52be2681f50a0c1b68",
+    "tracked_dirty": false
+  },
+  "selection": {
+    "plan_sha256": "bb8ce7701fae0d568e07fca036bf33a46a613b16eec9fa749b5840e684ac7a1d",
+    "lock_sha256": "43f6cea7f2af1a773c42a4044b564e1078419074a1e7fbbfef0d230be7e4c01d",
+    "validation_run_id": "fd3bbc5bf25c4bba94d9223edb93557f",
+    "validation_source_commit": "903e604b0c27684879bda7f8d2f0a4f11eae9252",
+    "status": "SELECTED",
+    "months": 5,
+    "label": "5",
+    "selection_uses_2017_predictions": false,
+    "validation_report_path": "docs/evidence/entry2-window-selection/refinement-report.json",
+    "validation_report_sha256": "ff5d4b88625c3ecd5ec49680ba4cf18d7f8148fed6bd4425be2143c0a856e2fe"
+  },
+  "plan_sha256": "bb8ce7701fae0d568e07fca036bf33a46a613b16eec9fa749b5840e684ac7a1d",
+  "identity": {
+    "raw_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "holdout_sha256": "ac37475750f8f24abb767a78f7775b905a6ce0dce90d364402074181a9db017b",
+    "holdout_dates_sha256": "3d24585f210c02317cd47cbe235e448486ffa69a0f96ae21f74608a7e5fdb659",
+    "feature_columns": [
+      "hotel",
+      "lead_time",
+      "arrival_month",
+      "arrival_dow",
+      "booked_dow",
+      "weekend_nights",
+      "week_nights",
+      "adults",
+      "children",
+      "babies",
+      "meal",
+      "market_segment",
+      "distribution_channel",
+      "reserved_room_type",
+      "deposit_type",
+      "customer_type",
+      "is_repeated_guest",
+      "previous_cancellations",
+      "previous_bookings_not_canceled",
+      "agent",
+      "has_company",
+      "adr"
+    ],
+    "split_counts": {
+      "train": 49157,
+      "valid": 29546,
+      "test": 40687
+    },
+    "per_hotel_test_counts": {
+      "City Hotel": 27508,
+      "Resort Hotel": 13179
+    },
+    "boundaries": {
+      "window_start": "2015-07-01",
+      "train_end": "2016-07-01",
+      "calib_end": "2016-10-01",
+      "valid_end": "2017-01-01",
+      "test_end": "2017-09-01",
+      "window_end": "2017-09-01"
+    },
+    "seed": 3217
+  },
+  "identity_verified": true,
+  "thresholds": {
+    "City Hotel": {
+      "min_auprc": 0.7,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    },
+    "Resort Hotel": {
+      "min_auprc": 0.55,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    }
+  },
+  "hotels": {
+    "City Hotel": {
+      "n": 27508,
+      "cancellations": 11691,
+      "auprc": 0.7964529846147301,
+      "expected_observed_ratio": 0.9508696029544607,
+      "ece": 0.02891352976206065,
+      "brier": 0.167067082479152,
+      "checks": {
+        "two_classes": true,
+        "auprc": true,
+        "calibration_ratio": true,
+        "ece": true
+      },
+      "gate": "PASS"
+    },
+    "Resort Hotel": {
+      "n": 13179,
+      "cancellations": 4054,
+      "auprc": 0.6558947814748737,
+      "expected_observed_ratio": 0.872945284640423,
+      "ece": 0.04205480166722157,
+      "brier": 0.16218856872083223,
+      "checks": {
+        "two_classes": true,
+        "auprc": true,
+        "calibration_ratio": true,
+        "ece": true
+      },
+      "gate": "PASS"
+    }
+  },
+  "train_start": "2016-07-01",
+  "train_end": "2016-12-01",
+  "train_rows": 25686,
+  "latest_training_status": "2016-12-28 00:00:00",
+  "selected_on_holdout": false,
+  "historical_holdout_already_exposed": true,
+  "candidate_artifact_sha256": "de11c914dd5ddcd78dd4e37e5b1f9466b2b26c199bec002744c5a55d709bf66a"
+}

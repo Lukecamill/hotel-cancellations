@@ -9,6 +9,8 @@ CONFIG ?= config/config.yaml
 SNAPSHOT ?= artifacts/stage6/snapshot.json
 OUTPUT ?= artifacts/stage6/batch.json
 QUALITY_OUTPUT ?= docs/evidence/stage8
+# Main CI keeps the reference gate; experiments may explicitly select a locked candidate.
+GATE_PROFILE ?= reference
 DATA_CHECK_OUTPUT ?= docs/evidence/stage4
 KB_OUTPUT ?= docs/evidence/stage10/shacl
 
@@ -43,7 +45,13 @@ test:
 	$(PYTHON) -m pytest -q
 
 quality-gate:
+ifeq ($(GATE_PROFILE),reference)
 	$(PYTHON) -m hotel_cancel.quality_gate --output "$(QUALITY_OUTPUT)"
+else ifeq ($(GATE_PROFILE),rolling-window)
+	MLFLOW_DISABLE_TELEMETRY=true MLFLOW_DISABLE_AGENT_HINT=1 $(RETRAINING_PYTHON) -m hotel_cancel.rolling_window_gate final --output "$(QUALITY_OUTPUT)"
+else
+	$(error Unsupported GATE_PROFILE: $(GATE_PROFILE))
+endif
 
 # Coursework verifies the expected failure; release approval stays strict.
 .PHONY: coursework-verify coursework-check release-check

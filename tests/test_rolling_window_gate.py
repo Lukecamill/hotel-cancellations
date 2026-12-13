@@ -39,3 +39,16 @@ def test_selection_uses_all_hotels_and_prespecified_tie_break():
     assert choose_window([failed, six, twelve]) is twelve
     limits = {"hotel": {"min_auprc": 0.7, "ratio_band": [0.85, 1.15], "max_ece": 0.1}}
     assert boundary_margin({"hotel": {"auprc": 0.8, "expected_observed_ratio": 0.7, "ece": 0.05}}, limits) < 0
+
+
+def test_committed_selection_has_real_validation_support_and_preserves_original_lock():
+    from hotel_cancel.rolling_window_gate import ROOT
+    from hotel_cancel.quality_gate import sha
+    selection = json.loads((ROOT / "config/rolling-window-selection.json").read_text())
+    evidence = ROOT / selection["validation_report_path"]
+    assert sha(evidence) == selection["validation_report_sha256"]
+    report = json.loads(evidence.read_text())
+    assert report["holdout_evaluated"] is False
+    assert report["mlflow_run_id"] == selection["validation_run_id"]
+    assert choose_window(report["candidates"])["months"] == selection["months"] == 5
+    assert sha(ROOT / "config/evaluation-lock.json") == "43f6cea7f2af1a773c42a4044b564e1078419074a1e7fbbfef0d230be7e4c01d"

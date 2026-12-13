@@ -1,0 +1,60 @@
+name: Entry 2 locked-window CI
+on:
+  push:
+    branches: [entry2-prespecified-retraining]
+permissions:
+  contents: read
+concurrency:
+  group: entry2-window-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  locked-window-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.1-bookworm
+        env:
+          POSTGRES_DB: hotel_test
+          POSTGRES_USER: hotel
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hotel -d hotel_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PYTHON: python
+      TEST_DATABASE_URL: postgresql://hotel:ci-only-password@127.0.0.1:5432/hotel_test
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MPLCONFIGDIR: /tmp/hotel-matplotlib
+      MLFLOW_DISABLE_TELEMETRY: "true"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - run: sudo apt-get update && sudo apt-get install -y libgomp1
+      - run: make install
+      - run: python -m pip install -r requirements-registry.txt
+      - name: Fetch and verify the existing public dataset
+        run: make ci-data
+      - name: Full CI with the precommitted validation-selected candidate
+        run: make ci GATE_PROFILE=rolling-window RETRAINING_PYTHON=python IMAGE=hotel-cancel-entry2
+      - name: Retain aggregate checks, never raw bookings or model artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: entry2-locked-window-ci-aggregate-evidence
+          path: |
+            artifacts/ci/strict-gate/report.json
+            artifacts/ci/strict-gate/reliability.csv
+            artifacts/ci/strict-gate/reliability.png
+            artifacts/ci/data-check/*.json
+            artifacts/ci/shacl/*
+            artifacts/ci/coursework/report.json
+          retention-days: 30
+          if-no-files-found: warn

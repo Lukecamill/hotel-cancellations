@@ -34,7 +34,7 @@ def test_ci_is_ordered_and_stops_before_build_on_failure(tmp_path, failed_module
         "CI_TEST_FAIL": failed_module,
     }
     result = subprocess.run(
-        ["make", "-j4", "ci", f"PYTHON={sys.executable} {runner}"],
+        ["make", "-j4", "ci", "GATE_PROFILE=reference", f"PYTHON={sys.executable} {runner}"],
         cwd=tmp_path,
         env=env,
         capture_output=True,
@@ -116,3 +116,42 @@ def test_required_ci_rejects_failed_cancelled_or_skipped_dependencies(pipeline, 
         text=True,
     )
     assert (result.returncode == 0) == (pipeline == registry == "success")
+
+
+def test_rolling_candidate_failure_stops_ci_before_build(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    shutil.copyfile(root / "Makefile", tmp_path / "Makefile")
+    runner = tmp_path / "runner.py"
+    runner.write_text(
+        "import os,sys\n"
+        "if sys.argv[1:2] == ['-c']: print('0.2.0'); sys.exit(0)\n"
+        "module=sys.argv[2] if sys.argv[1]=='-m' else 'docker:'+sys.argv[1]\n"
+        "with open(os.environ['CI_TEST_LOG'],'a') as f: f.write(module+'\\n')\n"
+        "sys.exit(1 if module=='hotel_cancel.rolling_window_gate' else 0)\n"
+    )
+    docker = tmp_path / "docker"
+    docker.write_text(f"#!{sys.executable}\nexec(open({str(runner)!r}).read())\n")
+    docker.chmod(0o755)
+    log = tmp_path / "log"
+    env = {**os.environ, "CI_TEST_LOG": str(log), "PATH": str(tmp_path) + os.pathsep + os.environ["PATH"]}
+    result = subprocess.run(["make", "-j4", "ci", "GATE_PROFILE=rolling-window",
+                             f"PYTHON={sys.executable} {runner}", f"RETRAINING_PYTHON={sys.executable} {runner}"],
+                            cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert result.returncode != 0
+    assert log.read_text().splitlines() == ["ruff", "pytest", "hotel_cancel.validate", "hotel_cancel.knowledge",
+                                             "hotel_cancel.coursework", "hotel_cancel.rolling_window_gate"]
+
+
+def test_candidate_workflow_is_isolated_and_runs_full_ci_without_publishing():
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    wf = yaml.load((root / ".github/workflows/entry2-window-ci.yml").read_text(), Loader=yaml.BaseLoader)
+    job = wf["jobs"]["locked-window-ci"]
+    commands = "\n".join(s.get("run", "") for s in job["steps"])
+    assert "make ci GATE_PROFILE=rolling-window" in commands
+    assert "docker push" not in commands and "make publish" not in commands
+    assert "continue-on-error" not in job
+    assert all(s.get("continue-on-error") != "true" for s in job["steps"])
+    original = yaml.load((root / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader)
+    assert "GATE_PROFILE" not in original["jobs"]["pipeline"]["env"]
+    assert original["jobs"]["ci"]["needs"] == ["pipeline", "registry-integration"]
