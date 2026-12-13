@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "experiment": "validation-informed-window-refinement-v1",
+  "recorded_date": "2026-12-13",
+  "window_months": [
+    4,
+    5
+  ],
+  "window_meaning": "trailing calendar months before train_end; null keeps all available history from 2015-07-01",
+  "reason": "Exploratory refinement between three-month validation ranking shortfall and six-month validation calibration shortfall; choices based only on 2016 development results, never 2017 predictions.",
+  "folds": [
+    {
+      "id": "summer-2016",
+      "train_end": "2016-06-01",
+      "fit_as_of": "2016-07-01",
+      "validation_start": "2016-07-01",
+      "validation_end": "2016-09-01",
+      "validation_as_of": "2016-10-01"
+    },
+    {
+      "id": "autumn-2016",
+      "train_end": "2016-09-01",
+      "fit_as_of": "2016-10-01",
+      "validation_start": "2016-10-01",
+      "validation_end": "2016-12-01",
+      "validation_as_of": "2017-01-01"
+    }
+  ],
+  "final_train_end": "2016-12-01",
+  "final_fit_as_of": "2017-01-01",
+  "holdout_start": "2017-01-01",
+  "holdout_end": "2017-09-01",
+  "seed": 3217,
+  "label_maturity": "complete arrival cohorts only; abort for an unmatured status rather than silently drop rows",
+  "feature_vocabulary": "each validation fold learns agents on its own training rows; final fit retains original pre-July-2016 vocabulary and frozen holdout feature representation",
+  "selection": "pool each window's disjoint out-of-time validation predictions; eligible only if both hotels pass every unchanged evaluation-lock check; choose greatest minimum margin to the AUPRC, ratio and ECE boundaries across hotels, ties favour more retained months; never use 2017 metrics to select",
+  "minimum_training_rows_per_hotel": 1000,
+  "threshold_source": "config/evaluation-lock.json",
+  "learner_source_sha256": "af8f7b2ec3eb4014f0ed0a18bba61dd249395048c27cd8e7c81f99e95447d52f",
+  "holdout_source_sha256": "ac37475750f8f24abb767a78f7775b905a6ce0dce90d364402074181a9db017b",
+  "stop_rule": "Evaluate exactly four and five months on the same development folds; if neither eligible stop without final fit; otherwise commit selection then fit and assess one selected candidate on frozen holdout once. No further grid expansion or post-holdout tuning in this study.",
+  "historical_holdout_already_exposed": true,
+  "production_authorized": false,
+  "parent_plan_sha256": "e974c18509b7663ceb99da0d350cefed594fa7c94a8008ae87fd08c0090a0abf",
+  "parent_validation_run_id": "35d411f5438d4c3caeefe1600b22eb26",
+  "adaptive_validation_development": true
+}

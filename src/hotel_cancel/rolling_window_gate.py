@@ -16,8 +16,8 @@ from hotel_cancel.quality_gate import assess, plot_reliability, prepare, sha, ve
 from hotel_cancel.retraining_gate import source_state
 
 ROOT = Path(__file__).resolve().parents[2]
-PLAN_PATH = ROOT / "config/rolling-window-plan.json"
-PLAN_SHA256 = "e974c18509b7663ceb99da0d350cefed594fa7c94a8008ae87fd08c0090a0abf"
+PLAN_PATH = ROOT / "config/window-refinement-plan.json"
+PLAN_SHA256 = "bb8ce7701fae0d568e07fca036bf33a46a613b16eec9fa749b5840e684ac7a1d"
 
 
 def load_plan(path=PLAN_PATH):
@@ -107,7 +107,8 @@ def log_common(mlflow, plan, identity, state):
                        "lock_sha256": sha(ROOT / "config/evaluation-lock.json"),
                        **{k: str(v) for k, v in model_parameters(plan["seed"]).items()}})
     for path in (PLAN_PATH, ROOT / "config/evaluation-lock.json",
-                 ROOT / "docs/decisions/0020-validation-only-window-selection.md"):
+                 ROOT / "docs/decisions/0020-validation-only-window-selection.md",
+                 ROOT / "docs/decisions/0021-validation-informed-window-refinement.md"):
         mlflow.log_artifact(str(path), "protocol")
     for path in (ROOT / "src/hotel_cancel").glob("*.py"):
         mlflow.log_artifact(str(path), "source")
