@@ -65,3 +65,19 @@ def test_candidate_never_predicts_holdout_after_validation_failure(validation_p,
     assert len(model.seen) == calls
     assert result["holdout_evaluated"] == (calls == 2)
     assert (tables is None) == (calls == 1)
+
+
+def test_retraining_ci_preserves_nonzero_gate_and_has_no_publication():
+    import yaml
+
+    makefile = (ROOT / "Makefile").read_text()
+    recipe = makefile.split("retraining-ci:\n", 1)[1].split("\n\n", 1)[0]
+    assert recipe.index("lint") < recipe.index("test") < recipe.index("data-check") < recipe.index("retraining-gate")
+    assert "build" not in recipe and "publish" not in recipe
+    workflow = yaml.load((ROOT / ".github/workflows/entry2-retraining.yml").read_text(), Loader=yaml.BaseLoader)
+    job = workflow["jobs"]["strict-retraining"]
+    assert "continue-on-error" not in job
+    step = next(s for s in job["steps"] if s.get("run") == "make retraining-ci")
+    assert "continue-on-error" not in step
+    uploads = next(s for s in job["steps"] if "upload-artifact" in s.get("uses", ""))
+    assert "joblib" not in uploads["with"]["path"] and "mlflow.db" not in uploads["with"]["path"]

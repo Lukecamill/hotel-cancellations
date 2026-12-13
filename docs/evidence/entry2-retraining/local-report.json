@@ -1,0 +1,210 @@
+{
+  "status": "VALIDATION_FAIL",
+  "holdout_evaluated": false,
+  "production_authorized": false,
+  "mlflow_run_id": "7be61c9d98ab43a99384e89a9738c8a2",
+  "plan": {
+    "schema_version": 1,
+    "candidate_id": "same-learner-second-summer-v1",
+    "recorded_date": "2026-12-13",
+    "reason": "Extend training through the second July-August summer peak for seasonal representation; no learner, feature or threshold changes.",
+    "train_start": "2015-07-01",
+    "train_end": "2016-09-01",
+    "fit_as_of": "2016-10-01",
+    "validation_start": "2016-10-01",
+    "validation_end": "2016-12-01",
+    "validation_as_of": "2017-01-01",
+    "holdout_start": "2017-01-01",
+    "holdout_end": "2017-09-01",
+    "seed": 3217,
+    "learner": "unchanged model_parameters(3217); pooled City and Resort LightGBM; no calibration extension",
+    "feature_vocabulary": "freeze original training-only agent vocabulary and representation to retain full frozen feature/label fingerprint",
+    "label_maturity": "all selected training statuses strictly before fit_as_of and validation statuses strictly before validation_as_of; otherwise ERROR, never silently drop immature rows",
+    "selection_rule": "one candidate only; both hotels must meet unchanged evaluation-lock thresholds on validation before candidate holdout prediction",
+    "failure_rule": "stop at validation failure; if holdout fails retain failure and do not try another window on the same holdout",
+    "threshold_source": "config/evaluation-lock.json",
+    "thresholds_changed": false,
+    "holdout_changed": false,
+    "historical_holdout_already_exposed": true,
+    "production_authorized": false
+  },
+  "plan_sha256": "65239156d328a8f5e9ebcb87a6d746e54227f1fb9cc806d09cfdd0d9823a7162",
+  "source": {
+    "commit": "2526f175fdb3d5152a7f4ee9c24ecbf3825a8694",
+    "tracked_dirty": false
+  },
+  "identity": {
+    "raw_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "holdout_sha256": "ac37475750f8f24abb767a78f7775b905a6ce0dce90d364402074181a9db017b",
+    "holdout_dates_sha256": "3d24585f210c02317cd47cbe235e448486ffa69a0f96ae21f74608a7e5fdb659",
+    "feature_columns": [
+      "hotel",
+      "lead_time",
+      "arrival_month",
+      "arrival_dow",
+      "booked_dow",
+      "weekend_nights",
+      "week_nights",
+      "adults",
+      "children",
+      "babies",
+      "meal",
+      "market_segment",
+      "distribution_channel",
+      "reserved_room_type",
+      "deposit_type",
+      "customer_type",
+      "is_repeated_guest",
+      "previous_cancellations",
+      "previous_bookings_not_canceled",
+      "agent",
+      "has_company",
+      "adr"
+    ],
+    "split_counts": {
+      "train": 49157,
+      "valid": 29546,
+      "test": 40687
+    },
+    "per_hotel_test_counts": {
+      "City Hotel": 27508,
+      "Resort Hotel": 13179
+    },
+    "boundaries": {
+      "window_start": "2015-07-01",
+      "train_end": "2016-07-01",
+      "calib_end": "2016-10-01",
+      "valid_end": "2017-01-01",
+      "test_end": "2017-09-01",
+      "window_end": "2017-09-01"
+    },
+    "seed": 3217
+  },
+  "identity_verified": true,
+  "lock_sha256": "43f6cea7f2af1a773c42a4044b564e1078419074a1e7fbbfef0d230be7e4c01d",
+  "thresholds": {
+    "City Hotel": {
+      "min_auprc": 0.7,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    },
+    "Resort Hotel": {
+      "min_auprc": 0.55,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    }
+  },
+  "model_parameters": {
+    "n_estimators": 300,
+    "learning_rate": 0.06,
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "random_state": 3217,
+    "verbose": -1,
+    "n_jobs": 1
+  },
+  "cohort_counts": {
+    "train": 58792,
+    "validation": 10657,
+    "test": 40687
+  },
+  "training_latest_status": "2016-09-24 00:00:00",
+  "validation_latest_status": "2016-12-28 00:00:00",
+  "selected_on_holdout": false,
+  "historical_holdout_already_exposed": true,
+  "packages": {
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "mlflow": "3.18.0"
+  },
+  "source_sha256": {
+    "service.py": "9d5ca06c6c869a55d1a7c5bf39805afe3ccb12108dcadc63c06e5ec904a89df9",
+    "stay_audit.py": "9ef2b5f634a4eafbc12ca4d1e96872e2253af20bbad927e28df8992d8665847b",
+    "registry_model.py": "66407eb1fcf0025ae2c54ffd2f680d907561944982d1513ef1b99a6af25ccad5",
+    "registry_training.py": "4d1620a351c0de65587316b658b1f99475374b4a65ff00d1feac8d7d557879f1",
+    "config.py": "4e51326996fceb647135b32b6547e5e6e520c24f821b6ad5e581f29e5cffa3a5",
+    "audit.py": "d6013b8bb192053b143ea0c72f26f2566e8155d1b7fa438e44a28fa424328346",
+    "approvals.py": "1721a9296f19f544ec7c7898b1391fdd79a3062ad1631089982cafe8f11f5cd8",
+    "coursework.py": "4503dd5b493cbd57df632096ce9ecea76bdacea43123fd418f15833cf41d1192",
+    "baseline.py": "5a51027269cd36118768771b3eb1e9dcf587ca0b40f62585cfdb633f0984456f",
+    "serving.py": "7a5a66d04ea2e14c341b89f4e1ca6fff95e046082fbe27f4a9f83b1ccafe6e29",
+    "registry.py": "95e3169ecd9fbd1177b9c5992c3d299745c08231796c20a55f2a83ff3d761d99",
+    "monitoring.py": "bd7409e710db67ba2bfb5310e19fc934a99c6c85dcee6496caf5c0a37935b24c",
+    "calibrated_registry_model.py": "2729065ab5d44b3b10d293d7de4777f0af1f1c462761040a4fc6d2fe38b78e61",
+    "batch.py": "9eeebbb9541a9c701c466d9cfcbe9a164c627b22d959f09e4096d3514de9cc74",
+    "walking.py": "ef77eb65df91fa5a6eed6dd8b76d02e76fafc5cf9fefd4b8da2cac624459edb6",
+    "policy.py": "964c750962d2ace143aa0df3fc52a16a9cd0b1300d8347fcf874ae9cce1e78fd",
+    "__init__.py": "f6c4fa215f6a58cd6084213580e42b1f98d5d7f69f976d6e77499dbeba70feb4",
+    "features.py": "e90525f48ebe6877cbaeb63236812ebdb29bd9724124d98de5946001a282b573",
+    "monitor_replay.py": "7cd617362d9e0697bcc8e08f64d83cf103545e28a01c4c31c69867f87f19f67a",
+    "sensitivity.py": "8a15f24e1b43972c27e1090345c2b29fbd7ca444eb025ac54819b11e05aaefba",
+    "model.py": "af8f7b2ec3eb4014f0ed0a18bba61dd249395048c27cd8e7c81f99e95447d52f",
+    "validate.py": "fd6d577028e11ae86d6fc456a32e4cd1285b71404a8f82547bd6ae7c0452793c",
+    "registry_serving.py": "65ff8e26973bca122d1e9c18b842720530cb20bc2f8bc55e27d21bcb1bef0845",
+    "train.py": "bb918ac70335a99bcd3ff081b19655e1582c388d5779bf914ee10e33efa79626",
+    "contracts.py": "3871a2d8fcbfd70d8e5bd9e1b15a7585268413369e0453315226959ebebdfd85",
+    "retraining_gate.py": "22b71a2c1eb394aca5aea13fa8040b5164dd904f44b3de0cdc45f0260e79d6f8",
+    "evaluate.py": "0907577f920a6d1e2caffce6f79700622587e5cd33cf108394fbd06a43a8922a",
+    "quality_gate.py": "a466449be6a9777505a2e93612bc54a4df3233cfc46a0e6f5228e466244f1c4d",
+    "briefing.py": "248d2ca1e4b1b60f1f3a86e27692d61312cb6879f24d4a5978def2c1a9d4d7e6",
+    "blocks.py": "1b4e1618ef91139e3dc5c82e62ce87c412d0adc270dafdb4452c13a7b14582c6",
+    "kb_ablation.py": "ba8c260114b8fb8df8716bb0aabba81db390818a14f6f70f4175f512606ff8a5",
+    "briefing_revision.py": "15c1d5b0c600e84535e761e1a331ed940ac3a0afcb69ff92177ee719b95f82c1",
+    "kb_briefing_eval.py": "7b45ed69c275c4d0b1ec2c817f8d4f46920b77f2605b5ef198b69298855196e1",
+    "calibration_challenger.py": "564617d69f806272b7b9554eec5ea07e1007267426795acff3b30a8a464268a6",
+    "tracking.py": "a5b12750f9f026988ab1206ec6fd1e9f55cd2cd4395c1fc9273e3d8dd3a63160",
+    "knowledge.py": "84aff9b26120a84d8753bf40144b5374449e4b71d2bbedda3982186bbaf569e1",
+    "csv_parity.py": "7c89f960248c5b2c977a186575eaa21c333e087dc739145a1ad67019a8ee17d5",
+    "data.py": "d9dab3b161d2b263d7406b0ef5b90ffa7dd03e404286dda181e2e842b989a747",
+    "snapshot.py": "d8f82aef2ddf73164fb1d5ba296c85ac71013460c94b015e754c5f49b2f2770b",
+    "logging_setup.py": "0652ca14fca219b86114a33268d3d0599b062713a2261f0464d9ee6b666aaa03",
+    "history.py": "4bf7894d671862f202dc50cb8a83e571a42eb0577a4a26c73dc1bed134dc1151"
+  },
+  "validation": {
+    "City Hotel": {
+      "n": 7341,
+      "cancellations": 3307,
+      "auprc": 0.8234000029550453,
+      "expected_observed_ratio": 0.6744269375902838,
+      "ece": 0.1466653204452979,
+      "brier": 0.19226928328815712,
+      "checks": {
+        "two_classes": true,
+        "auprc": true,
+        "calibration_ratio": false,
+        "ece": false
+      },
+      "gate": "FAIL"
+    },
+    "Resort Hotel": {
+      "n": 3316,
+      "cancellations": 843,
+      "auprc": 0.6321388282727154,
+      "expected_observed_ratio": 0.7326984455508772,
+      "ece": 0.07093774181563613,
+      "brier": 0.14799741045879974,
+      "checks": {
+        "two_classes": true,
+        "auprc": true,
+        "calibration_ratio": false,
+        "ece": true
+      },
+      "gate": "FAIL"
+    }
+  },
+  "candidate_artifact_sha256": "61d29bf460181f2d75e109e563ad5e86010e9ad25c5bb10a01c8c89969cddb27"
+}

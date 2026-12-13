@@ -178,3 +178,15 @@ registry-release-check:
 
 registry-verify-ubuntu:
 	python3 scripts/verify_session6_ubuntu.py
+
+# Isolated Entry 2 experiment: real quality failure stays nonzero; no image publication.
+RETRAINING_PYTHON ?= $(TRACKING_PYTHON)
+.PHONY: retraining-gate retraining-ci
+retraining-gate:
+	MLFLOW_DISABLE_TELEMETRY=true MLFLOW_DISABLE_AGENT_HINT=1 $(RETRAINING_PYTHON) -m hotel_cancel.retraining_gate
+
+retraining-ci:
+	$(MAKE) lint
+	$(MAKE) test
+	$(MAKE) data-check DATA_CHECK_OUTPUT=artifacts/ci/retraining-data-check
+	$(MAKE) retraining-gate
