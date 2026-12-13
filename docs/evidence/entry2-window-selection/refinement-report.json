@@ -1,0 +1,388 @@
+{
+  "status": "SELECTED",
+  "holdout_evaluated": false,
+  "mlflow_run_id": "fd3bbc5bf25c4bba94d9223edb93557f",
+  "source": {
+    "commit": "903e604b0c27684879bda7f8d2f0a4f11eae9252",
+    "tracked_dirty": false
+  },
+  "identity": {
+    "raw_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+    "holdout_sha256": "ac37475750f8f24abb767a78f7775b905a6ce0dce90d364402074181a9db017b",
+    "holdout_dates_sha256": "3d24585f210c02317cd47cbe235e448486ffa69a0f96ae21f74608a7e5fdb659",
+    "feature_columns": [
+      "hotel",
+      "lead_time",
+      "arrival_month",
+      "arrival_dow",
+      "booked_dow",
+      "weekend_nights",
+      "week_nights",
+      "adults",
+      "children",
+      "babies",
+      "meal",
+      "market_segment",
+      "distribution_channel",
+      "reserved_room_type",
+      "deposit_type",
+      "customer_type",
+      "is_repeated_guest",
+      "previous_cancellations",
+      "previous_bookings_not_canceled",
+      "agent",
+      "has_company",
+      "adr"
+    ],
+    "split_counts": {
+      "train": 49157,
+      "valid": 29546,
+      "test": 40687
+    },
+    "per_hotel_test_counts": {
+      "City Hotel": 27508,
+      "Resort Hotel": 13179
+    },
+    "boundaries": {
+      "window_start": "2015-07-01",
+      "train_end": "2016-07-01",
+      "calib_end": "2016-10-01",
+      "valid_end": "2017-01-01",
+      "test_end": "2017-09-01",
+      "window_end": "2017-09-01"
+    },
+    "seed": 3217
+  },
+  "plan": {
+    "schema_version": 1,
+    "experiment": "validation-informed-window-refinement-v1",
+    "recorded_date": "2026-12-13",
+    "window_months": [
+      4,
+      5
+    ],
+    "window_meaning": "trailing calendar months before train_end; null keeps all available history from 2015-07-01",
+    "reason": "Exploratory refinement between three-month validation ranking shortfall and six-month validation calibration shortfall; choices based only on 2016 development results, never 2017 predictions.",
+    "folds": [
+      {
+        "id": "summer-2016",
+        "train_end": "2016-06-01",
+        "fit_as_of": "2016-07-01",
+        "validation_start": "2016-07-01",
+        "validation_end": "2016-09-01",
+        "validation_as_of": "2016-10-01"
+      },
+      {
+        "id": "autumn-2016",
+        "train_end": "2016-09-01",
+        "fit_as_of": "2016-10-01",
+        "validation_start": "2016-10-01",
+        "validation_end": "2016-12-01",
+        "validation_as_of": "2017-01-01"
+      }
+    ],
+    "final_train_end": "2016-12-01",
+    "final_fit_as_of": "2017-01-01",
+    "holdout_start": "2017-01-01",
+    "holdout_end": "2017-09-01",
+    "seed": 3217,
+    "label_maturity": "complete arrival cohorts only; abort for an unmatured status rather than silently drop rows",
+    "feature_vocabulary": "each validation fold learns agents on its own training rows; final fit retains original pre-July-2016 vocabulary and frozen holdout feature representation",
+    "selection": "pool each window's disjoint out-of-time validation predictions; eligible only if both hotels pass every unchanged evaluation-lock check; choose greatest minimum margin to the AUPRC, ratio and ECE boundaries across hotels, ties favour more retained months; never use 2017 metrics to select",
+    "minimum_training_rows_per_hotel": 1000,
+    "threshold_source": "config/evaluation-lock.json",
+    "learner_source_sha256": "af8f7b2ec3eb4014f0ed0a18bba61dd249395048c27cd8e7c81f99e95447d52f",
+    "holdout_source_sha256": "ac37475750f8f24abb767a78f7775b905a6ce0dce90d364402074181a9db017b",
+    "stop_rule": "Evaluate exactly four and five months on the same development folds; if neither eligible stop without final fit; otherwise commit selection then fit and assess one selected candidate on frozen holdout once. No further grid expansion or post-holdout tuning in this study.",
+    "historical_holdout_already_exposed": true,
+    "production_authorized": false,
+    "parent_plan_sha256": "e974c18509b7663ceb99da0d350cefed594fa7c94a8008ae87fd08c0090a0abf",
+    "parent_validation_run_id": "35d411f5438d4c3caeefe1600b22eb26",
+    "adaptive_validation_development": true
+  },
+  "thresholds": {
+    "City Hotel": {
+      "min_auprc": 0.7,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    },
+    "Resort Hotel": {
+      "min_auprc": 0.55,
+      "ratio_band": [
+        0.85,
+        1.15
+      ],
+      "max_ece": 0.1,
+      "bins": 10
+    }
+  },
+  "candidates": [
+    {
+      "months": 4,
+      "label": "4",
+      "hotels": {
+        "City Hotel": {
+          "n": 13850,
+          "cancellations": 5597,
+          "auprc": 0.7736022844169027,
+          "expected_observed_ratio": 0.9453044464256757,
+          "ece": 0.0422574662591415,
+          "brier": 0.16923791984667624,
+          "checks": {
+            "two_classes": true,
+            "auprc": true,
+            "calibration_ratio": true,
+            "ece": true
+          },
+          "gate": "PASS"
+        },
+        "Resort Hotel": {
+          "n": 6442,
+          "cancellations": 1877,
+          "auprc": 0.5878406076799102,
+          "expected_observed_ratio": 0.8524619205055347,
+          "ece": 0.05102577982313829,
+          "brier": 0.16916973017675227,
+          "checks": {
+            "two_classes": true,
+            "auprc": true,
+            "calibration_ratio": true,
+            "ece": true
+          },
+          "gate": "PASS"
+        }
+      },
+      "minimum_margin": 0.0024619205055347315,
+      "folds": [
+        {
+          "fold": "summer-2016",
+          "run_id": "2b9e82c7dbaa4a51a7bd965d65934d60",
+          "train_start": "2016-02-01",
+          "train_end": "2016-06-01",
+          "train_rows": 19621,
+          "validation_rows": 9635,
+          "latest_training_status": "2016-06-14 00:00:00",
+          "latest_validation_status": "2016-09-24 00:00:00",
+          "hotels": {
+            "City Hotel": {
+              "n": 6509,
+              "cancellations": 2290,
+              "auprc": 0.6852260882590893,
+              "expected_observed_ratio": 0.987512086313324,
+              "ece": 0.04226028256984246,
+              "brier": 0.17579806667263928,
+              "checks": {
+                "two_classes": true,
+                "auprc": false,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "FAIL"
+            },
+            "Resort Hotel": {
+              "n": 3126,
+              "cancellations": 1034,
+              "auprc": 0.5582892506105299,
+              "expected_observed_ratio": 0.7341654802525572,
+              "ece": 0.09326915789987934,
+              "brier": 0.19500986935942105,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": false,
+                "ece": true
+              },
+              "gate": "FAIL"
+            }
+          }
+        },
+        {
+          "fold": "autumn-2016",
+          "run_id": "f2814b4fa4a64052a9f0b10dce3c923e",
+          "train_start": "2016-05-01",
+          "train_end": "2016-09-01",
+          "train_rows": 20405,
+          "validation_rows": 10657,
+          "latest_training_status": "2016-09-24 00:00:00",
+          "latest_validation_status": "2016-12-28 00:00:00",
+          "hotels": {
+            "City Hotel": {
+              "n": 7341,
+              "cancellations": 3307,
+              "auprc": 0.8289743591611853,
+              "expected_observed_ratio": 0.9160769002077395,
+              "ece": 0.048387992647846455,
+              "brier": 0.16342127420028016,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "PASS"
+            },
+            "Resort Hotel": {
+              "n": 3316,
+              "cancellations": 843,
+              "auprc": 0.6161964706036522,
+              "expected_observed_ratio": 0.9975609943152368,
+              "ece": 0.015146693941740392,
+              "brier": 0.14481017797982138,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "PASS"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "months": 5,
+      "label": "5",
+      "hotels": {
+        "City Hotel": {
+          "n": 13850,
+          "cancellations": 5597,
+          "auprc": 0.7728833535830967,
+          "expected_observed_ratio": 0.9528731235638882,
+          "ece": 0.039353739913997154,
+          "brier": 0.17022053526256492,
+          "checks": {
+            "two_classes": true,
+            "auprc": true,
+            "calibration_ratio": true,
+            "ece": true
+          },
+          "gate": "PASS"
+        },
+        "Resort Hotel": {
+          "n": 6442,
+          "cancellations": 1877,
+          "auprc": 0.5786483296283453,
+          "expected_observed_ratio": 0.877040786374435,
+          "ece": 0.051057160223348205,
+          "brier": 0.1703356314870441,
+          "checks": {
+            "two_classes": true,
+            "auprc": true,
+            "calibration_ratio": true,
+            "ece": true
+          },
+          "gate": "PASS"
+        }
+      },
+      "minimum_margin": 0.027040786374435077,
+      "folds": [
+        {
+          "fold": "summer-2016",
+          "run_id": "bd33948d4780457183921b77510380f3",
+          "train_start": "2016-01-01",
+          "train_end": "2016-06-01",
+          "train_rows": 21869,
+          "validation_rows": 9635,
+          "latest_training_status": "2016-06-14 00:00:00",
+          "latest_validation_status": "2016-09-24 00:00:00",
+          "hotels": {
+            "City Hotel": {
+              "n": 6509,
+              "cancellations": 2290,
+              "auprc": 0.6894021687546668,
+              "expected_observed_ratio": 0.9989221780042326,
+              "ece": 0.040755522530045565,
+              "brier": 0.17447823302660637,
+              "checks": {
+                "two_classes": true,
+                "auprc": false,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "FAIL"
+            },
+            "Resort Hotel": {
+              "n": 3126,
+              "cancellations": 1034,
+              "auprc": 0.5572900783851403,
+              "expected_observed_ratio": 0.7413931707260821,
+              "ece": 0.09493258827278042,
+              "brier": 0.1956732687147649,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": false,
+                "ece": true
+              },
+              "gate": "FAIL"
+            }
+          }
+        },
+        {
+          "fold": "autumn-2016",
+          "run_id": "8d54ace6818b47f3957e691d7f6c0f1d",
+          "train_start": "2016-04-01",
+          "train_end": "2016-09-01",
+          "train_rows": 25833,
+          "validation_rows": 10657,
+          "latest_training_status": "2016-09-24 00:00:00",
+          "latest_validation_status": "2016-12-28 00:00:00",
+          "hotels": {
+            "City Hotel": {
+              "n": 7341,
+              "cancellations": 3307,
+              "auprc": 0.8248183777237654,
+              "expected_observed_ratio": 0.9209855110243089,
+              "ece": 0.04156753397593182,
+              "brier": 0.16644538817822413,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "PASS"
+            },
+            "Resort Hotel": {
+              "n": 3316,
+              "cancellations": 843,
+              "auprc": 0.6072008852636204,
+              "expected_observed_ratio": 1.0434223220569938,
+              "ece": 0.029127578010791935,
+              "brier": 0.1464497889135051,
+              "checks": {
+                "two_classes": true,
+                "auprc": true,
+                "calibration_ratio": true,
+                "ece": true
+              },
+              "gate": "PASS"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "plan_sha256": "bb8ce7701fae0d568e07fca036bf33a46a613b16eec9fa749b5840e684ac7a1d",
+    "lock_sha256": "43f6cea7f2af1a773c42a4044b564e1078419074a1e7fbbfef0d230be7e4c01d",
+    "validation_run_id": "fd3bbc5bf25c4bba94d9223edb93557f",
+    "validation_source_commit": "903e604b0c27684879bda7f8d2f0a4f11eae9252",
+    "status": "SELECTED",
+    "months": 5,
+    "label": "5",
+    "selection_uses_2017_predictions": false
+  },
+  "packages": {
+    "lightgbm": "4.7.0",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1",
+    "mlflow": "3.18.0"
+  }
+}

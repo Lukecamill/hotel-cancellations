@@ -1,0 +1,12 @@
+{
+  "plan_sha256": "bb8ce7701fae0d568e07fca036bf33a46a613b16eec9fa749b5840e684ac7a1d",
+  "lock_sha256": "43f6cea7f2af1a773c42a4044b564e1078419074a1e7fbbfef0d230be7e4c01d",
+  "validation_run_id": "fd3bbc5bf25c4bba94d9223edb93557f",
+  "validation_source_commit": "903e604b0c27684879bda7f8d2f0a4f11eae9252",
+  "status": "SELECTED",
+  "months": 5,
+  "label": "5",
+  "selection_uses_2017_predictions": false,
+  "validation_report_path": "docs/evidence/entry2-window-selection/refinement-report.json",
+  "validation_report_sha256": "ff5d4b88625c3ecd5ec49680ba4cf18d7f8148fed6bd4425be2143c0a856e2fe"
+}

@@ -210,6 +210,16 @@ def final(output, selection_path):
                     or selection["lock_sha256"] != sha(ROOT / "config/evaluation-lock.json")
                     or selection["selection_uses_2017_predictions"] is not False):
                 raise ValueError("No eligible, bound validation selection")
+            evidence_path = ROOT / selection["validation_report_path"]
+            if sha(evidence_path) != selection["validation_report_sha256"]:
+                raise ValueError("Committed validation evidence changed")
+            evidence = json.loads(evidence_path.read_text())
+            winner = choose_window(evidence["candidates"])
+            if (evidence["holdout_evaluated"] is not False or winner is None
+                    or winner["months"] != selection["months"]
+                    or evidence["mlflow_run_id"] != selection["validation_run_id"]
+                    or evidence["source"]["commit"] != selection["validation_source_commit"]):
+                raise ValueError("Selection is not supported by validation-only evidence")
             months = selection["months"]
             if months not in plan["window_months"] or selection["label"] != (str(months) if months else "expanding"):
                 raise ValueError("Selected window is outside the prespecified grid")
